@@ -4,18 +4,14 @@ Portafolio web en forma de cuaderno anillado, con mockups 3D interactivos (taza,
 
 ## Publicarlo en GitHub Pages
 
-1. Entra a GitHub y crea un repositorio nuevo **público** llamado `portafolio` (botón **New**).
+1. Entra a tu repositorio **público** `portafolio_crossmedia` en GitHub.
 2. En el repositorio, haz clic en **Add file → Upload files**.
 3. Arrastra **todo el contenido** de esta carpeta (no la carpeta en sí): `index.html`, `css`, `js`, `assets`, el PDF, `.nojekyll` y este `README.md`.
    - `.nojekyll` es un archivo oculto. Si tu computadora no lo muestra, no pasa nada; la web funciona igual.
-4. Pulsa **Commit changes**.
+4. Abajo, marca **Commit directly to the `main` branch** (no "Create a new branch") y pulsa **Commit changes**.
 5. Ve a **Settings → Pages**. En **Build and deployment**, elige **Deploy from a branch**, la rama **main** y la carpeta **/ (root)**, y luego **Save**.
 6. Espera uno o dos minutos. Tu web quedará en:
-   `https://TU-USUARIO.github.io/portafolio/`
-
-## Que el enlace muestre la tapa al compartirlo (opcional)
-
-Abre `index.html`, busca `TU-USUARIO` y cámbialo por tu usuario de GitHub. Así, en WhatsApp, Facebook o LinkedIn el enlace se ve con la tapa del cuaderno.
+   `https://joseefrain069.github.io/portafolio_crossmedia/`
 
 ## Dónde editar tus datos
 

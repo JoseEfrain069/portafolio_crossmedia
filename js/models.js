@@ -410,13 +410,14 @@ export async function notebook({ THREE: T, tex }) {
 }
 
 /* ---------- dispositivos con video (miniatura + botón de play) ---------- */
-async function screenTex(T, tex, url) {
+async function screenTex(T, tex, url, { play = true, W = 1280, H = 720 } = {}) {
   const t = await tex(url);
-  const im = t.image, W = 1280, H = 720;
+  const im = t.image;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   const s = Math.max(W / im.width, H / im.height);
   g.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s);
+  if (!play) { const out = new T.CanvasTexture(c); out.colorSpace = T.SRGBColorSpace; out.anisotropy = 8; return out; }
   const v = g.createRadialGradient(W / 2, H / 2, H * .2, W / 2, H / 2, H * .9);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)');
   g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -445,7 +446,7 @@ function sway(base, amp = .22, speed = .5) {
 const deviceLimits = { minAzimuthAngle: -.7, maxAzimuthAngle: .7, minPolarAngle: 1.05, maxPolarAngle: 1.85 };
 
 export async function laptop({ THREE: T, tex }, el) {
-  const map = await screenTex(T, tex, el.dataset.img);
+  const map = await screenTex(T, tex, el.dataset.img, { play: el.dataset.play !== 'no' });
   const g = new T.Group();
   const alu = new T.MeshStandardMaterial({ color: 0xc9cdd3, metalness: .7, roughness: .32 });
   const dark = new T.MeshStandardMaterial({ color: 0x1b1e23, roughness: .6 });
@@ -472,18 +473,20 @@ export async function laptop({ THREE: T, tex }, el) {
     update(dt) { sw8(g, dt); } };
 }
 
-async function handheld(T, tex, el, { W, H, R, sw, deep, color }) {
-  const map = await screenTex(T, tex, el.dataset.img);
+async function handheld(T, tex, el, { W, H, R, sw, deep, color, ratio = 9 / 16 }) {
+  const tall = ratio > 1;
+  const map = await screenTex(T, tex, el.dataset.img, { play: el.dataset.play !== 'no', W: tall ? 720 : 1280, H: tall ? Math.round(720 * ratio) : 720 });
   const g = new T.Group(); const dev = new T.Group(); g.add(dev);
   const body = roundedSlab(T, W, H, R, deep, new T.MeshStandardMaterial({ color, metalness: .55, roughness: .3 }));
   dev.add(body);
   const front = new T.Mesh(new T.ShapeGeometry(roundedRect(T, W - .04, H - .04, R * .9), 16), new T.MeshStandardMaterial({ color: 0x050608, roughness: .15 }));
   front.position.z = deep / 2 + deep * .25 + .002; dev.add(front);
-  const sh = sw * 9 / 16;
+  const sh = sw * ratio;
   const screen = new T.Mesh(new T.PlaneGeometry(sw, sh), screenMat(T, map)); screen.position.z = front.position.z + .003; dev.add(screen);
   const gl = new T.Mesh(new T.PlaneGeometry(sw, sh), glass(T)); gl.position.z = screen.position.z + .002; dev.add(gl);
   const cam = new T.Mesh(new T.CircleGeometry(.035, 24), new T.MeshStandardMaterial({ color: 0x15171c, roughness: .2 }));
-  cam.position.set(-W / 2 + .1, 0, front.position.z + .003); dev.add(cam);
+  if (tall) cam.position.set(0, H / 2 - .09, front.position.z + .003); else cam.position.set(-W / 2 + .1, 0, front.position.z + .003);
+  dev.add(cam);
   dev.rotation.x = -.12;
   const s = shadow(T, W * 1.3, .9, .22); s.position.set(0, -H / 2 - .3, -.2); g.add(s);
   return { g, dev };
@@ -492,6 +495,13 @@ export async function phone({ THREE: T, tex }, el) {
   const { g } = await handheld(T, tex, el, { W: 3.3, H: 1.6, R: .26, sw: 2.92, deep: .1, color: 0x2b2f38 });
   const sw8 = sway(.14, .2);
   return { object: g, autoRotate: false, camera: { pos: [0, .5, 5.6], target: [0, -.05, 0], minAspect: 1.3 }, limits: deviceLimits,
+    update(dt) { sw8(g, dt); } };
+}
+// celular vertical para mostrar webs en su versión móvil
+export async function phoneTall({ THREE: T, tex }, el) {
+  const { g } = await handheld(T, tex, el, { W: 1.62, H: 3.3, R: .24, sw: 1.48, deep: .1, color: 0x2b2f38, ratio: 2.08 });
+  const sw8 = sway(.16, .22);
+  return { object: g, autoRotate: false, camera: { pos: [0, .3, 8.2], target: [0, -.12, 0] }, limits: deviceLimits,
     update(dt) { sw8(g, dt); } };
 }
 export async function tablet({ THREE: T, tex }, el) {
